@@ -2,7 +2,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useJob } from '../hooks/useJobs';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { StatusBadge } from '../components/StatusBadge';
-import { FiArrowLeft } from 'react-icons/fi';
+import { FiArrowLeft, FiDownload } from 'react-icons/fi';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export function JobDetails() {
   const { jobId } = useParams<{ jobId: string }>();
@@ -58,8 +60,20 @@ export function JobDetails() {
 
         {job.resultsPath && (
           <div className="mt-8 rounded bg-green-50 p-4">
-            <p className="text-sm font-medium text-green-800">Results Available</p>
-            <p className="mt-1 text-gray-700">{job.resultsPath}</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-green-800">Results Available</p>
+                <p className="mt-1 text-gray-700">{job.resultsPath}</p>
+              </div>
+              <a
+                href={`${API_URL}/api/results/${job.id}/embeddings.json`}
+                download="embeddings.json"
+                className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 transition-colors"
+              >
+                <FiDownload className="h-4 w-4" />
+                Download Results
+              </a>
+            </div>
           </div>
         )}
 

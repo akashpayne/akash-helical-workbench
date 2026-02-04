@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import jobs from './routes/jobs';
 import models from './routes/models';
 import upload from './routes/upload';
+import results from './routes/results';
 import { db } from './db';
 
 const app = new Hono();
@@ -20,6 +21,7 @@ app.get('/health', (c) => c.json({ status: 'ok', timestamp: new Date().toISOStri
 app.route('/api/jobs', jobs);
 app.route('/api/models', models);
 app.route('/api/upload', upload);
+app.route('/api/results', results);
 
 app.onError((err, c) => {
   console.error('Unhandled error:', err.message);
