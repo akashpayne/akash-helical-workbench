@@ -1,0 +1,52 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../src/generated/prisma"
+  binaryTargets = ["native", "debian-openssl-1.1.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model FoundationModel {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  inputFormat String
+  gpuMemoryGb Int
+  createdAt   DateTime @default(now())
+  jobs        Job[]
+
+  @@map("foundation_models")
+}
+
+model Job {
+  id            String     @id @default(uuid())
+  status        String     @default("SUBMITTED")
+  inputFileName String
+  resultsPath   String?
+  errorMessage  String?
+  airflowRunId  String?
+  parameters    Json
+  modelId       String
+  model         FoundationModel @relation(fields: [modelId], references: [id])
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  events        JobEvent[]
+
+  @@index([status])
+  @@index([createdAt(sort: Desc)])
+  @@map("jobs")
+}
+
+model JobEvent {
+  id        String   @id @default(uuid())
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  eventType String
+  eventData Json?
+  createdAt DateTime @default(now())
+
+  @@index([jobId])
+  @@map("job_events")
+}
